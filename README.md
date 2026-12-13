@@ -1,18 +1,26 @@
-# Original Footnote Numbers for Obsidian
+# Writing Fixes for Obsidian
 
-Show footnotes with the numbers (or names) you actually wrote. Replaces automatic 1, 2, 3 numbering in Reading view, and repairs references that appear as plain text inside callouts and tables while editing.
+Small fixes for writing in Obsidian: footnotes keep the numbers (or names) you actually wrote, broken references in callouts and tables are repaired, and typing a closing quote no longer adds an extra one.
+
+*Formerly named Original Footnote Numbers.*
 
 [한국어](README.ko.md)
 
 ## Key features
 
+### Footnotes
+
 - **Original labels in the text**: `[^7]` is shown as `[7]`.
 - **Matching footnote list**: the list at the bottom uses the same label (`7.`).
 - **Named footnotes**: `[^source]` is shown as `[source]`.
 - **Callouts and tables in Live Preview**: references that lose their formatting are restored as gray superscript `[^7]`, matching footnotes in the body text.
-- **Non-destructive**: your Markdown files are never modified. Disabling the plugin restores the default numbering.
+- **Display only**: the footnote features never modify your Markdown files. Disabling the plugin restores the default numbering.
 
-## Example (Reading view)
+### Quotes
+
+- **No duplicated closing quote**: after Korean (IME) input, typing `'` or `"` next to the auto-paired quote moves the cursor past it instead of inserting another one.
+
+## Footnote example (Reading view)
 
 ```markdown
 First claim.[^7] Second claim.[^source]
@@ -42,6 +50,7 @@ First claim.[^7] Second claim.[^source]
 
 ## Limitations
 
+- The quote fix works only while **Auto pair brackets** is enabled, and only checks for an opening quote on the same line.
 - References restored in Live Preview callouts and tables are display only and not clickable links.
 - In Live Preview, a reference at the very start of a line, or right after complex formatting such as a link, may not be restored.
 - Obsidian 1.16.0 (early access) fixes the plain-text rendering itself and changes how footnotes look. This plugin has not been checked against it.

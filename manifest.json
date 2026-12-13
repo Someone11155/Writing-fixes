@@ -1,9 +1,9 @@
 {
   "id": "original-footnote-numbers",
-  "name": "Original Footnote Numbers",
-  "version": "1.0.3",
+  "name": "Writing Fixes",
+  "version": "1.1.0",
   "minAppVersion": "1.4.0",
-  "description": "Show footnotes with the numbers or names you actually wrote in reading mode, and repair footnotes in Live Preview callouts and tables.",
+  "description": "Keep your original footnote labels, repair footnotes in callouts and tables, and stop duplicated closing quotes.",
   "author": "iLo",
   "isDesktopOnly": false
 }

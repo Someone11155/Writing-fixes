@@ -1,10 +1,17 @@
 const { Plugin } = require("obsidian");
+const { EditorView } = require("@codemirror/view");
+const { Prec } = require("@codemirror/state");
 
 const REF = "a.footnote-link[data-footref]";
 const ITEM = "li[data-footnote-id], section.footnotes li[id]";
 
 module.exports = class OriginalFootnoteNumbers extends Plugin {
   onload() {
+    // 한글 조합 뒤 닫는 따옴표를 치면 따옴표가 하나 더 생기는 문제 보정
+    this.registerEditorExtension(
+      Prec.highest(EditorView.inputHandler.of((view, from, to, text) => this.skipQuote(view, from, to, text)))
+    );
+
     this.labels = new Map();   // 각주 내부 ID -> 원문 이름
     this.changed = new Map();  // 바꾼 요소 -> 원래 값 (끌 때 복원)
     this.frame = null;
@@ -20,6 +27,27 @@ module.exports = class OriginalFootnoteNumbers extends Plugin {
     this.observer.observe(document.body, { childList: true, subtree: true });
 
     this.app.workspace.onLayoutReady(() => this.schedule());
+  }
+
+  skipQuote(view, from, to, text) {
+    const quote = text.slice(-1);
+    if ((quote !== "'" && quote !== '"') || text.length > 2) return false;
+    if (this.app.vault.getConfig("autoPairBrackets") === false) return false;
+    const { doc } = view.state;
+    if (doc.sliceString(to, to + 1) !== quote) return false; // 바로 뒤에 같은 따옴표가 있을 때만
+
+    const rest = text.slice(0, -1); // 조합 중이던 글자가 함께 들어온 경우
+    // 앞쪽에 닫히지 않은 따옴표가 있는지 확인 (영어 아포스트로피는 제외)
+    const before = (doc.sliceString(doc.lineAt(from).from, from) + rest)
+      .replace(/(?<=[A-Za-z])'(?=[A-Za-z])/g, "");
+    if ((before.split(quote).length - 1) % 2 === 0) return false;
+
+    view.dispatch({
+      changes: { from, to, insert: rest },
+      selection: { anchor: from + rest.length + 1 },
+      userEvent: "input.type",
+    });
+    return true;
   }
 
   schedule() {
