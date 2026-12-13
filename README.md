@@ -1,14 +1,51 @@
-# Original Footnote Numbers
+# Original Footnote Numbers for Obsidian
 
-옵시디언 읽기 모드에서 각주를 원문에 적은 번호(이름) 그대로 표시합니다.
-노트 파일은 수정하지 않고 화면 표시만 바꿉니다.
+Show footnotes in Reading view with the numbers (or names) you actually wrote, instead of automatic 1, 2, 3 numbering.
 
-- `[^7]` → 본문에 `[7]`, 하단 목록에 `7.`
-- 인라인 각주(`^[...]`)는 바꾸지 않습니다.
+[한국어](README.ko.md)
 
-## 설치
+## Key features
 
-`main.js`와 `manifest.json`을 `<보관함>/.obsidian/plugins/original-footnote-numbers/`에 넣고,
-설정의 커뮤니티 플러그인에서 켭니다.
+- **Original labels in the text**: `[^7]` is shown as `[7]`.
+- **Matching footnote list**: the list at the bottom uses the same label (`7.`).
+- **Named footnotes**: `[^source]` is shown as `[source]`.
+- **Non-destructive**: your Markdown files are never modified. Disabling the plugin restores the default numbering.
 
-> 아직 실제 옵시디언에서 검증하지 않은 초기 버전입니다.
+## Example
+
+```markdown
+First claim.[^7] Second claim.[^source]
+
+[^7]: A numbered footnote.
+[^source]: A named footnote.
+```
+
+| | In the text | In the footnote list |
+|---|---|---|
+| Obsidian default | `[1]` `[2]` | `1.` `2.` |
+| With this plugin | `[7]` `[source]` | `7.` `source.` |
+
+## Installation
+
+### With BRAT
+
+1. Install and enable the **BRAT** community plugin.
+2. Run **BRAT: Add a beta plugin for testing**.
+3. Enter `Someone11155/original-footnote-numbers`.
+
+### Manual
+
+1. Download `main.js` and `manifest.json` from the latest release.
+2. Put them in `<vault>/.obsidian/plugins/original-footnote-numbers/`.
+3. Restart Obsidian and enable the plugin under **Settings → Community plugins**.
+
+## Limitations
+
+- Only Reading view is affected.
+- Inline footnotes (`^[...]`) keep their default numbering because they have no label.
+- The plugin relies on the `data-footref` attribute in Obsidian's rendered HTML, so an Obsidian update could break it.
+- This is an early release. Please report problems in the repository's issues.
+
+## License
+
+[MIT](LICENSE)
