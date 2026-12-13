@@ -1,7 +1,7 @@
 {
   "id": "original-footnote-numbers",
   "name": "Original Footnote Numbers",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.4.0",
   "description": "Show footnotes with the numbers or names you actually wrote in reading mode, and repair footnotes in Live Preview callouts and tables.",
   "author": "iLo",
