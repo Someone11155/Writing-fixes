@@ -3,7 +3,7 @@
   "name": "Original Footnote Numbers",
   "version": "1.0.1",
   "minAppVersion": "1.4.0",
-  "description": "Show footnotes with the numbers or names you actually wrote, and repair footnotes in Live Preview callouts and tables.",
+  "description": "Show footnotes with the numbers or names you actually wrote in reading mode, and repair footnotes in Live Preview callouts and tables.",
   "author": "iLo",
   "isDesktopOnly": false
 }
