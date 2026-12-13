@@ -27,6 +27,73 @@ module.exports = class OriginalFootnoteNumbers extends Plugin {
     this.frame = window.requestAnimationFrame(() => {
       this.frame = null;
       this.apply(document.body);
+      this.applyLive();
+    });
+  }
+
+  // 편집 모드(라이브 프리뷰)의 콜아웃·표: 각주가 글자만 남으므로 원문을 보고 복원
+  applyLive() {
+    this.app.workspace.getLeavesOfType("markdown").forEach(({ view }) => {
+      const cm = view.editor && view.editor.cm;
+      if (!cm) return;
+      view.containerEl.querySelectorAll(".cm-callout, .cm-table-widget").forEach((widget) => {
+        if (widget.querySelector("sup.ofn-ref")) return;
+        const doc = cm.state.doc;
+        const first = doc.lineAt(cm.posAtDOM(widget)).number;
+        const belongs = widget.classList.contains("cm-callout") ? /^\s*>/ : /\|/;
+        const lines = [];
+        for (let n = first; n <= doc.lines && belongs.test(doc.line(n).text); n++) {
+          lines.push(doc.line(n).text);
+        }
+        this.restore(widget, lines);
+      });
+    });
+  }
+
+  restore(widget, lines) {
+    const walker = widget.ownerDocument.createTreeWalker(widget, 4 /* 텍스트 노드 */);
+    const nodes = [];
+    let full = "";
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      nodes.push({ node, start: full.length });
+      full += node.data;
+    }
+
+    const found = [];
+    let from = 0;
+    lines.forEach((line) => {
+      for (const m of line.matchAll(/\[\^([^\]\s]+)\](?!:)/g)) {
+        // 각주 바로 앞의 글자 최대 4개를 위치 단서로 사용
+        const before = line.slice(0, m.index)
+          .replace(/\[\^([^\]\s]+)\]/g, "$1")
+          .split("|").pop()
+          .replace(/[*_~`=]/g, "")
+          .slice(-4).trimStart();
+        if (!before) continue; // 단서가 없으면 잘못 바꿀 수 있어 건너뜀
+        const at = full.indexOf(before + m[1], from);
+        if (at < 0) continue;
+        found.push({ pos: at + before.length, label: m[1] });
+        from = at + before.length + m[1].length;
+      }
+    });
+
+    // 뒤에서부터 바꿔야 앞쪽 위치가 유지됨
+    found.reverse().forEach(({ pos, label }) => {
+      const hit = nodes.findLast((n) => n.start <= pos);
+      const offset = pos - hit.start;
+      if (offset + label.length > hit.node.data.length) return;
+      // 이미 각주로 렌더된 곳과 표 셀 편집기는 건드리지 않음
+      const parent = hit.node.parentElement;
+      const inner = parent.closest(".cm-editor");
+      if (parent.closest("sup, a, code") || (inner && widget.contains(inner))) return;
+      const target = hit.node.splitText(offset);
+      target.splitText(label.length);
+      const sup = widget.ownerDocument.createElement("sup");
+      sup.className = "ofn-ref";
+      sup.textContent = `[${label}]`;
+      target.replaceWith(sup);
+      this.changed.set(sup, label);
     });
   }
 
@@ -58,7 +125,8 @@ module.exports = class OriginalFootnoteNumbers extends Plugin {
     this.observer.disconnect();
     if (this.frame !== null) window.cancelAnimationFrame(this.frame);
     this.changed.forEach((original, el) => {
-      if (el.tagName === "A") el.textContent = original;
+      if (el.classList.contains("ofn-ref")) el.replaceWith(original);
+      else if (el.tagName === "A") el.textContent = original;
       else el.style.listStyleType = original;
     });
     this.changed.clear();

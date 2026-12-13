@@ -1,7 +1,7 @@
 {
   "id": "original-footnote-numbers",
   "name": "Original Footnote Numbers",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.4.0",
   "description": "읽기 모드에서 각주를 원문에 적은 번호(이름) 그대로 표시합니다.",
   "author": "iLo",
