@@ -91,7 +91,8 @@ module.exports = class OriginalFootnoteNumbers extends Plugin {
       target.splitText(label.length);
       const sup = widget.ownerDocument.createElement("sup");
       sup.className = "ofn-ref";
-      sup.textContent = `[${label}]`;
+      sup.textContent = `[^${label}]`; // 편집 모드의 본문 각주와 같은 모양
+      sup.style.color = "var(--text-faint)";
       target.replaceWith(sup);
       this.changed.set(sup, label);
     });
